@@ -132,6 +132,20 @@ final class TransportTest extends TestCase
         $this->transport($this->config(maxRetries: 0))->send('GET', 'product/getCategory', accessToken: 'token-1');
     }
 
+    public function test_does_not_retry_network_errors_for_non_idempotent_methods(): void
+    {
+        $this->http->queueException(new ConnectException('Connection timed out', new Request('POST', '/')))
+            ->queueSuccess('ok');
+
+        try {
+            $this->transport()->send('POST', 'product/addToMyProduct', body: ['productId' => 'p-1'], accessToken: 'token-1');
+            $this->fail('Expected TransportException.');
+        } catch (TransportException) {
+            $this->assertCount(1, $this->http->requests);
+            $this->assertSame([], $this->sleeper->sleeps);
+        }
+    }
+
     public function test_does_not_retry_quota_errors(): void
     {
         $this->http->queueError(1600201);

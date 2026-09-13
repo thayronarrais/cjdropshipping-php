@@ -32,14 +32,22 @@ final class Transport
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    public function send(string $method, string $path, array $query = [], ?array $body = null, ?string $accessToken = null): mixed
+    public function send(string $method, string $path, array $query = [], ?array $body = null, #[\SensitiveParameter] ?string $accessToken = null): mixed
     {
         $attempt = 0;
+        $isGet = strtoupper($method) === 'GET';
 
         while (true) {
             try {
                 return $this->sendOnce($method, $path, $query, $body, $accessToken);
-            } catch (RateLimitException|ServerException|TransportException $exception) {
+            } catch (TransportException $exception) {
+                if (! $isGet || $attempt >= $this->config->maxRetries) {
+                    throw $exception;
+                }
+
+                $this->sleeper->sleep($this->backoffDelay($attempt));
+                $attempt++;
+            } catch (RateLimitException|ServerException $exception) {
                 if ($attempt >= $this->config->maxRetries) {
                     throw $exception;
                 }
@@ -54,7 +62,7 @@ final class Transport
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    private function sendOnce(string $method, string $path, array $query, ?array $body, ?string $accessToken): mixed
+    private function sendOnce(string $method, string $path, array $query, ?array $body, #[\SensitiveParameter] ?string $accessToken): mixed
     {
         $uri = rtrim($this->config->baseUri, '/').'/'.ltrim($path, '/');
         $queryString = $this->buildQuery($query);
