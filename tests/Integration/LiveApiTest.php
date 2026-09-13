@@ -9,7 +9,6 @@ use PHPUnit\Framework\TestCase;
 use Thayron\CjDropshipping\CjClient;
 use Thayron\CjDropshipping\Config;
 use Thayron\CjDropshipping\Criteria\ProductSearch;
-use Thayron\CjDropshipping\Data\ProductInventory;
 use Thayron\CjDropshipping\Enums\ProductFeature;
 
 /**
@@ -53,8 +52,10 @@ final class LiveApiTest extends TestCase
 
         $this->assertSame($page->items[0]->id, $product->id);
         $this->assertNotEmpty($product->variants);
-        $this->assertNotEmpty($product->variants[0]->inventories, 'product/query did not return variant inventories; stock must come from inventoryByProduct().');
-        $this->assertInstanceOf(ProductInventory::class, $this->client()->products()->inventoryByProduct($product->id));
+
+        $inventory = $this->client()->products()->inventoryByProduct($product->id);
+        $this->assertNotEmpty($inventory->warehouses);
+        $this->assertNotEmpty($inventory->forVariant($product->variants[0]->id), 'Stock per variant must come from inventoryByProduct().');
     }
 
     public function test_returns_open_id(): void

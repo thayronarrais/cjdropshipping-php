@@ -13,7 +13,7 @@ final readonly class Variant
      * @param  string|null  $weight  Grams.
      * @param  string|null  $length  Millimeters.
      * @param  string|null  $sellPrice  USD.
-     * @param  list<Inventory>  $inventories
+     * @param  list<Inventory>  $inventories  Only filled by variant/queryByVid with inventory enabled; empty when loaded through product/query.
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(

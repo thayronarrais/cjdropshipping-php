@@ -13,7 +13,7 @@ final readonly class Product
      * @param  list<string>  $images
      * @param  string|null  $sellPrice  USD.
      * @param  string|null  $weight  Grams.
-     * @param  list<Variant>  $variants
+     * @param  list<Variant>  $variants  Variants from product/query; CJ omits their inventories here — use ProductResource::inventoryByProduct() for stock.
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
