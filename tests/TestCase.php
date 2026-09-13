@@ -11,6 +11,7 @@ use Psr\Http\Message\RequestInterface;
 use Thayron\CjDropshipping\Auth\AccessToken;
 use Thayron\CjDropshipping\Auth\InMemoryTokenStore;
 use Thayron\CjDropshipping\Auth\TokenManager;
+use Thayron\CjDropshipping\CjClient;
 use Thayron\CjDropshipping\Config;
 use Thayron\CjDropshipping\Http\Connector;
 use Thayron\CjDropshipping\Http\Transport;
@@ -113,5 +114,12 @@ abstract class TestCase extends BaseTestCase
             $this->clock->now()->modify('+170 days'),
             $openId,
         ));
+    }
+
+    protected function client(): CjClient
+    {
+        $factory = new HttpFactory();
+
+        return CjClient::create($this->config(), $this->tokenStore, $this->http, $factory, $factory, $this->sleeper, $this->clock);
     }
 }
