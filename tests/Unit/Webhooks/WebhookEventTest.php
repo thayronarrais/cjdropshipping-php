@@ -75,12 +75,12 @@ final class WebhookEventTest extends TestCase
         $this->assertSame([], $event->params);
     }
 
-    public function test_rejects_unknown_type(): void
+    public function test_keeps_unknown_type_name(): void
     {
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Unknown CJdropshipping webhook type [INVOICE].');
+        $event = WebhookEvent::fromPayload('{"messageId":"m-3","type":"INVOICE","messageType":"INSERT","params":{}}');
 
-        WebhookEvent::fromPayload('{"messageId":"m-3","type":"INVOICE","messageType":"INSERT","params":{}}');
+        $this->assertNull($event->type);
+        $this->assertSame('INVOICE', $event->typeName);
     }
 
     public function test_rejects_invalid_json(): void
@@ -88,6 +88,13 @@ final class WebhookEventTest extends TestCase
         $this->expectException(ValidationException::class);
 
         WebhookEvent::fromPayload('not-json');
+    }
+
+    public function test_rejects_payload_without_type(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        WebhookEvent::fromPayload('{"messageId":"m-4","messageType":"UPDATE","params":{}}');
     }
 
     public function test_rejects_payload_without_message_id(): void

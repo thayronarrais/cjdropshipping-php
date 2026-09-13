@@ -30,7 +30,7 @@ final class VerifyCjWebhookSignatureTest extends LaravelTestCase
             /** @var WebhookEvent $event */
             $event = $request->attributes->get(VerifyCjWebhookSignature::EVENT_ATTRIBUTE);
 
-            return new JsonResponse(['type' => $event->type->value, 'messageId' => $event->messageId]);
+            return new JsonResponse(['type' => $event->typeName, 'messageId' => $event->messageId]);
         })->middleware(VerifyCjWebhookSignature::class);
     }
 
@@ -51,9 +51,18 @@ final class VerifyCjWebhookSignatureTest extends LaravelTestCase
         $this->postWebhook(self::BODY, null)->assertUnauthorized();
     }
 
-    public function test_rejects_signed_payload_with_unknown_type(): void
+    public function test_accepts_signed_payload_with_unknown_type(): void
     {
         $body = '{"messageId":"m-9","type":"INVOICE","messageType":"INSERT","params":{}}';
+
+        $this->postWebhook($body, (new SignatureVerifier)->sign($body, '123456789'))
+            ->assertOk()
+            ->assertExactJson(['type' => 'INVOICE', 'messageId' => 'm-9']);
+    }
+
+    public function test_rejects_signed_payload_with_invalid_json(): void
+    {
+        $body = 'not-json';
 
         $this->postWebhook($body, (new SignatureVerifier)->sign($body, '123456789'))->assertStatus(422);
     }

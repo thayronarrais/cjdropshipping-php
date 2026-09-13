@@ -12,13 +12,15 @@ final readonly class WebhookEvent
 {
     /**
      * @param  string  $messageId  Unique per message; use it to deduplicate retries.
+     * @param  string  $typeName  Upper-cased raw `type` from the payload, even when unknown.
      * @param  string  $messageType  INSERT, UPDATE, DELETE, CANCEL, PAID...
      * @param  array<array-key, mixed>  $params
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
         public string $messageId,
-        public WebhookType $type,
+        public string $typeName,
+        public ?WebhookType $type,
         public string $messageType,
         public array $params,
         private array $raw = [],
@@ -27,7 +29,7 @@ final readonly class WebhookEvent
     /**
      * Verify the `sign` header and build the event.
      */
-    public static function fromRequest(string $rawBody, ?string $signature, string $openId): self
+    public static function fromRequest(string $rawBody, ?string $signature, #[\SensitiveParameter] string $openId): self
     {
         if (! (new SignatureVerifier)->verify($rawBody, $signature, $openId)) {
             throw new InvalidSignatureException('The CJdropshipping webhook signature is missing or invalid.');
@@ -48,8 +50,12 @@ final readonly class WebhookEvent
         }
 
         $typeName = strtoupper(Arr::string($data, 'type') ?? '');
-        $type = WebhookType::tryFrom($typeName)
-            ?? throw new ValidationException("Unknown CJdropshipping webhook type [{$typeName}].", response: $data);
+
+        if ($typeName === '') {
+            throw new ValidationException('The CJdropshipping webhook is missing [type].', response: $data);
+        }
+
+        $type = WebhookType::tryFrom($typeName);
 
         $messageId = Arr::string($data, 'messageId');
 
@@ -59,6 +65,7 @@ final readonly class WebhookEvent
 
         return new self(
             $messageId,
+            $typeName,
             $type,
             strtoupper(Arr::string($data, 'messageType') ?? ''),
             is_array($data['params'] ?? null) ? $data['params'] : [],
