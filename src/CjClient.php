@@ -18,6 +18,7 @@ use Thayron\CjDropshipping\Http\Connector;
 use Thayron\CjDropshipping\Http\NativeSleeper;
 use Thayron\CjDropshipping\Http\Sleeper;
 use Thayron\CjDropshipping\Http\Transport;
+use Thayron\CjDropshipping\Resources\LogisticsResource;
 use Thayron\CjDropshipping\Resources\ProductResource;
 use Thayron\CjDropshipping\Resources\WebhookResource;
 use Thayron\CjDropshipping\Support\SystemClock;
@@ -27,6 +28,8 @@ final class CjClient
     private ?ProductResource $products = null;
 
     private ?WebhookResource $webhooks = null;
+
+    private ?LogisticsResource $logistics = null;
 
     public function __construct(
         private readonly Connector $connector,
@@ -66,6 +69,11 @@ final class CjClient
     public function webhooks(): WebhookResource
     {
         return $this->webhooks ??= new WebhookResource($this->connector);
+    }
+
+    public function logistics(): LogisticsResource
+    {
+        return $this->logistics ??= new LogisticsResource($this->connector);
     }
 
     /**
