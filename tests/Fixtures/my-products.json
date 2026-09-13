@@ -1,0 +1,26 @@
+{
+    "code": 200,
+    "result": true,
+    "message": "Success",
+    "data": {
+        "pageSize": 10,
+        "pageNumber": 1,
+        "totalRecords": 1,
+        "totalPages": 1,
+        "content": [
+            {
+                "productId": "01118E21-A8B9-45CE-A16C-75232FB8A14A",
+                "packWeight": "530.0",
+                "weight": "480.0",
+                "bigImage": "https://cf.cjdropshipping.com/15926688/9714688036284.jpg",
+                "nameEn": "3D wooden three-dimensional puzzle",
+                "sku": "CJWJWJJM00719",
+                "sellPrice": "2.4",
+                "listedShopNum": "0",
+                "vid": "7986724D-7214-4B4B-A184-493E7BD78F47",
+                "createAt": 1743218214000
+            }
+        ]
+    },
+    "requestId": "0f9a7c1e-7b1b-4a1e-9d4e-2b6f0b1a2c3d"
+}

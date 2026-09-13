@@ -1,0 +1,24 @@
+{
+    "code": 200,
+    "result": true,
+    "message": "Success",
+    "data": {
+        "vid": "1371342252697325568",
+        "pid": "00006BC5-E1F5-4C65-BE2B-3FE0956DA21C",
+        "variantName": null,
+        "variantNameEn": "a-Baby pacifier chain test1 Grey",
+        "variantSku": "CJJSBGDY00002-Grey",
+        "variantImage": "https://cf.cjdropshipping.com/grey.jpg",
+        "barcode": "6973990191234",
+        "variantKey": "Grey",
+        "variantLength": 3,
+        "variantWidth": 3,
+        "variantHeight": 3,
+        "variantWeight": 3.00,
+        "variantSellPrice": 3.00,
+        "inventories": [
+            { "countryCode": "CN", "totalInventory": 11092, "cjInventory": 0, "factoryInventory": 11092, "verifiedWarehouse": 2 }
+        ]
+    },
+    "requestId": "9b86a5e2-40c3-492c-92b2-4634fa4c4a21"
+}
