@@ -8,8 +8,11 @@ use DateTimeImmutable;
 use GuzzleHttp\Psr7\HttpFactory;
 use PHPUnit\Framework\TestCase as BaseTestCase;
 use Psr\Http\Message\RequestInterface;
+use Thayron\CjDropshipping\Auth\AccessToken;
 use Thayron\CjDropshipping\Auth\InMemoryTokenStore;
+use Thayron\CjDropshipping\Auth\TokenManager;
 use Thayron\CjDropshipping\Config;
+use Thayron\CjDropshipping\Http\Connector;
 use Thayron\CjDropshipping\Http\Transport;
 use Thayron\CjDropshipping\Tests\Support\FakeSleeper;
 use Thayron\CjDropshipping\Tests\Support\FrozenClock;
@@ -87,5 +90,28 @@ abstract class TestCase extends BaseTestCase
         $body = json_decode((string) $request->getBody(), true);
 
         return is_array($body) ? $body : [];
+    }
+
+    protected function tokenManager(): TokenManager
+    {
+        return new TokenManager($this->config(), $this->transport(), $this->tokenStore, $this->clock);
+    }
+
+    protected function connector(): Connector
+    {
+        $transport = $this->transport();
+
+        return new Connector($transport, new TokenManager($this->config(), $transport, $this->tokenStore, $this->clock));
+    }
+
+    protected function storeValidToken(?string $openId = '123456789'): void
+    {
+        $this->tokenStore->put(TokenManager::storeKeyFor(self::API_KEY), new AccessToken(
+            'stored-access-token',
+            $this->clock->now()->modify('+10 days'),
+            'stored-refresh-token',
+            $this->clock->now()->modify('+170 days'),
+            $openId,
+        ));
     }
 }
