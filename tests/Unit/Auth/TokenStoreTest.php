@@ -16,17 +16,17 @@ final class TokenStoreTest extends TestCase
 {
     public function test_in_memory_store_puts_gets_and_forgets(): void
     {
-        $this->assertStoreWorks(new InMemoryTokenStore());
+        $this->assertStoreWorks(new InMemoryTokenStore);
     }
 
     public function test_psr16_store_puts_gets_and_forgets(): void
     {
-        $this->assertStoreWorks(new Psr16TokenStore(new Repository(new ArrayStore()), $this->clock));
+        $this->assertStoreWorks(new Psr16TokenStore(new Repository(new ArrayStore), $this->clock));
     }
 
     public function test_psr16_store_ignores_corrupted_entries(): void
     {
-        $cache = new Repository(new ArrayStore());
+        $cache = new Repository(new ArrayStore);
         $cache->set('token-key', ['accessToken' => 'only-this']);
 
         $this->assertNull((new Psr16TokenStore($cache, $this->clock))->get('token-key'));

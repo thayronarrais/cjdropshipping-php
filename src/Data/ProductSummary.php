@@ -24,8 +24,7 @@ final readonly class ProductSummary
         public ?int $verifiedWarehouse,
         public ?string $description,
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $data  One item of listV2 `productList`.

@@ -30,8 +30,7 @@ final readonly class Product
         public ?string $status,
         public array $variants = [],
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $data  The `data` of product/query.

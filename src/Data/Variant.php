@@ -31,8 +31,7 @@ final readonly class Variant
         public ?string $sellPrice,
         public array $inventories = [],
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $data

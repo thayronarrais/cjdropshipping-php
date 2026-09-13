@@ -12,8 +12,7 @@ final class Connector
     public function __construct(
         private readonly Transport $transport,
         private readonly TokenManager $tokens,
-    ) {
-    }
+    ) {}
 
     /**
      * Send an authenticated request, renewing the token once if CJ rejects it.

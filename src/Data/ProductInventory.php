@@ -17,8 +17,7 @@ final readonly class ProductInventory
         public array $warehouses,
         public array $variants,
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $data  The `data` of product/stock/getInventoryByPid.

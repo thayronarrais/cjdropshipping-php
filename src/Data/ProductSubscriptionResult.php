@@ -16,8 +16,7 @@ final readonly class ProductSubscriptionResult
         public array $successProductIds = [],
         public array $failedProductIds = [],
         public ?bool $subscribeAll = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $data

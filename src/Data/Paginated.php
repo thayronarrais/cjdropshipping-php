@@ -22,8 +22,7 @@ final readonly class Paginated
         public int $total,
         public int $totalPages,
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @template TItem

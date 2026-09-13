@@ -32,12 +32,11 @@ final readonly class ProductSearch
         public array $features = [],
         public int $page = 1,
         public int $perPage = 20,
-    ) {
-    }
+    ) {}
 
     public static function make(): self
     {
-        return new self();
+        return new self;
     }
 
     public function keyword(string $keyword): self

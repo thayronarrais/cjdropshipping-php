@@ -16,9 +16,7 @@ final class VerifyCjWebhookSignature
 {
     public const EVENT_ATTRIBUTE = 'cjWebhookEvent';
 
-    public function __construct(private readonly CjClient $client)
-    {
-    }
+    public function __construct(private readonly CjClient $client) {}
 
     /**
      * @param  Closure(Request): mixed  $next

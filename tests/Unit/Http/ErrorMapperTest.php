@@ -49,12 +49,12 @@ final class ErrorMapperTest extends TestCase
     }
 
     /**
-     * @param class-string $expected
+     * @param  class-string  $expected
      */
     #[DataProvider('errorCodes')]
     public function test_maps_cj_error_codes(int $httpStatus, int $code, bool $authenticated, string $expected): void
     {
-        $exception = (new ErrorMapper())->map($httpStatus, [
+        $exception = (new ErrorMapper)->map($httpStatus, [
             'code' => $code,
             'result' => false,
             'message' => 'Something failed',
@@ -70,7 +70,7 @@ final class ErrorMapperTest extends TestCase
 
     public function test_maps_http_status_when_body_has_no_code(): void
     {
-        $mapper = new ErrorMapper();
+        $mapper = new ErrorMapper;
 
         $this->assertInstanceOf(RateLimitException::class, $mapper->map(429, null, true));
         $this->assertInstanceOf(ServerException::class, $mapper->map(502, null, true));
@@ -80,7 +80,7 @@ final class ErrorMapperTest extends TestCase
 
     public function test_unknown_code_with_server_status_is_a_server_error(): void
     {
-        $exception = (new ErrorMapper())->map(503, ['code' => 999, 'message' => 'Down'], true);
+        $exception = (new ErrorMapper)->map(503, ['code' => 999, 'message' => 'Down'], true);
 
         $this->assertInstanceOf(ServerException::class, $exception);
     }

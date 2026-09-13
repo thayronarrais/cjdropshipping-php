@@ -16,8 +16,7 @@ final readonly class AccessToken
         public string $refreshToken,
         public DateTimeImmutable $refreshTokenExpiresAt,
         public ?string $openId = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Build a token from the `data` of getAccessToken / refreshAccessToken.

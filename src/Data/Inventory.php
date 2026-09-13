@@ -24,8 +24,7 @@ final readonly class Inventory
         public ?string $warehouseId,
         public ?string $warehouseName,
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $data

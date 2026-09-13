@@ -21,9 +21,7 @@ use Thayron\CjDropshipping\Support\Arr;
 
 final class ProductResource
 {
-    public function __construct(private readonly Connector $connector)
-    {
-    }
+    public function __construct(private readonly Connector $connector) {}
 
     /**
      * @return list<Category>

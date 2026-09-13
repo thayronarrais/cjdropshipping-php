@@ -18,9 +18,7 @@ final class WebhookResource
 
     private const MAX_SUBSCRIBED_PER_PAGE = 200;
 
-    public function __construct(private readonly Connector $connector)
-    {
-    }
+    public function __construct(private readonly Connector $connector) {}
 
     public function configure(WebhookSettings $settings): bool
     {
@@ -32,7 +30,7 @@ final class WebhookResource
      */
     public function subscribeProducts(array $productIds): ProductSubscriptionResult
     {
-        $result = new ProductSubscriptionResult();
+        $result = new ProductSubscriptionResult;
 
         foreach ($this->batches($productIds) as $batch) {
             $data = $this->connector->post('webhook/product/subscribe', ['productIds' => $batch]);

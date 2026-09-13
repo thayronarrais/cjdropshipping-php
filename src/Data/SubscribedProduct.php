@@ -20,8 +20,7 @@ final readonly class SubscribedProduct
         public ?string $reason,
         public ?string $createdAt,
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $data

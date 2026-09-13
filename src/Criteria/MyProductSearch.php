@@ -21,12 +21,11 @@ final readonly class MyProductSearch
         public ?string $endAt = null,
         public int $page = 1,
         public int $perPage = 20,
-    ) {
-    }
+    ) {}
 
     public static function make(): self
     {
-        return new self();
+        return new self;
     }
 
     public function keyword(string $keyword): self

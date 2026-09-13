@@ -20,10 +20,9 @@ final class Transport
         private readonly ClientInterface $httpClient,
         private readonly RequestFactoryInterface $requestFactory,
         private readonly StreamFactoryInterface $streamFactory,
-        private readonly Sleeper $sleeper = new NativeSleeper(),
-        private readonly ErrorMapper $errorMapper = new ErrorMapper(),
-    ) {
-    }
+        private readonly Sleeper $sleeper = new NativeSleeper,
+        private readonly ErrorMapper $errorMapper = new ErrorMapper,
+    ) {}
 
     /**
      * Send a request and return the `data` of the CJ envelope.

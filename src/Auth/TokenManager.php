@@ -18,9 +18,8 @@ final class TokenManager
         private readonly Config $config,
         private readonly Transport $transport,
         private readonly TokenStore $store,
-        private readonly ClockInterface $clock = new SystemClock(),
-    ) {
-    }
+        private readonly ClockInterface $clock = new SystemClock,
+    ) {}
 
     public static function storeKeyFor(string $apiKey): string
     {

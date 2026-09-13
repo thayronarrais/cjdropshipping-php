@@ -31,8 +31,7 @@ final class CjClient
     public function __construct(
         private readonly Connector $connector,
         private readonly TokenManager $tokens,
-    ) {
-    }
+    ) {}
 
     /**
      * Build a client, discovering any PSR-18/PSR-17 implementation that is not given.
@@ -51,10 +50,10 @@ final class CjClient
             $httpClient ?? self::discoverHttpClient($config),
             $requestFactory ?? Psr17FactoryDiscovery::findRequestFactory(),
             $streamFactory ?? Psr17FactoryDiscovery::findStreamFactory(),
-            $sleeper ?? new NativeSleeper(),
+            $sleeper ?? new NativeSleeper,
         );
 
-        $tokens = new TokenManager($config, $transport, $tokenStore ?? new InMemoryTokenStore(), $clock ?? new SystemClock());
+        $tokens = new TokenManager($config, $transport, $tokenStore ?? new InMemoryTokenStore, $clock ?? new SystemClock);
 
         return new self(new Connector($transport, $tokens), $tokens);
     }

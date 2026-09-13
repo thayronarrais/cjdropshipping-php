@@ -21,12 +21,12 @@ final class WebhookEventTest extends TestCase
 
     public function test_signs_with_hmac_sha256_base64(): void
     {
-        $this->assertSame(self::SIGNATURE, (new SignatureVerifier())->sign(self::BODY, self::OPEN_ID));
+        $this->assertSame(self::SIGNATURE, (new SignatureVerifier)->sign(self::BODY, self::OPEN_ID));
     }
 
     public function test_verifies_signatures(): void
     {
-        $verifier = new SignatureVerifier();
+        $verifier = new SignatureVerifier;
 
         $this->assertTrue($verifier->verify(self::BODY, self::SIGNATURE, self::OPEN_ID));
         $this->assertFalse($verifier->verify(self::BODY, 'invalid', self::OPEN_ID));
@@ -39,7 +39,7 @@ final class WebhookEventTest extends TestCase
     {
         $reSerialized = json_encode(json_decode(self::BODY, true), JSON_PRETTY_PRINT);
 
-        $this->assertFalse((new SignatureVerifier())->verify((string) $reSerialized, self::SIGNATURE, self::OPEN_ID));
+        $this->assertFalse((new SignatureVerifier)->verify((string) $reSerialized, self::SIGNATURE, self::OPEN_ID));
     }
 
     public function test_builds_event_from_signed_request(): void

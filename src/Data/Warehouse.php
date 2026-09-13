@@ -18,8 +18,7 @@ final readonly class Warehouse
         public ?string $countryName,
         public bool $disabled,
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $data

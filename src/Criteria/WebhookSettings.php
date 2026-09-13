@@ -14,13 +14,11 @@ final readonly class WebhookSettings
     /**
      * @param  array<string, string>  $callbacks  Topic value => callback URL.
      */
-    private function __construct(private array $callbacks = [])
-    {
-    }
+    private function __construct(private array $callbacks = []) {}
 
     public static function make(): self
     {
-        return new self();
+        return new self;
     }
 
     public function product(string $url): self

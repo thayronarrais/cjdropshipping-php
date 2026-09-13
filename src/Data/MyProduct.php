@@ -24,8 +24,7 @@ final readonly class MyProduct
         public ?string $weight,
         public ?string $packWeight,
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $data  One item of myProduct/query `content`.

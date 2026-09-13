@@ -13,9 +13,8 @@ final class Psr16TokenStore implements TokenStore
 {
     public function __construct(
         private readonly CacheInterface $cache,
-        private readonly ClockInterface $clock = new SystemClock(),
-    ) {
-    }
+        private readonly ClockInterface $clock = new SystemClock,
+    ) {}
 
     public function get(string $key): ?AccessToken
     {

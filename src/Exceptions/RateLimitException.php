@@ -4,6 +4,4 @@ declare(strict_types=1);
 
 namespace Thayron\CjDropshipping\Exceptions;
 
-class RateLimitException extends CjException
-{
-}
+class RateLimitException extends CjException {}

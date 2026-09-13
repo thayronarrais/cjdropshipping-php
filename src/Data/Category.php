@@ -16,8 +16,7 @@ final readonly class Category
         public string $name,
         public int $level,
         public ?string $parentName,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $tree  The `data` of product/getCategory.

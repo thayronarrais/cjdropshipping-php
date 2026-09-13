@@ -35,10 +35,10 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        $this->http = new MockHttpClient();
-        $this->sleeper = new FakeSleeper();
+        $this->http = new MockHttpClient;
+        $this->sleeper = new FakeSleeper;
         $this->clock = new FrozenClock(new DateTimeImmutable('2026-09-13T12:00:00+00:00'));
-        $this->tokenStore = new InMemoryTokenStore();
+        $this->tokenStore = new InMemoryTokenStore;
     }
 
     protected function config(int $maxRetries = 2, int $retryBaseDelayMs = 1000): Config
@@ -48,7 +48,7 @@ abstract class TestCase extends BaseTestCase
 
     protected function transport(?Config $config = null): Transport
     {
-        $factory = new HttpFactory();
+        $factory = new HttpFactory;
 
         return new Transport($config ?? $this->config(), $this->http, $factory, $factory, $this->sleeper);
     }
@@ -118,7 +118,7 @@ abstract class TestCase extends BaseTestCase
 
     protected function client(): CjClient
     {
-        $factory = new HttpFactory();
+        $factory = new HttpFactory;
 
         return CjClient::create($this->config(), $this->tokenStore, $this->http, $factory, $factory, $this->sleeper, $this->clock);
     }

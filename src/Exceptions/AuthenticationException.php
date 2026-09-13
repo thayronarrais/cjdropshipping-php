@@ -4,6 +4,4 @@ declare(strict_types=1);
 
 namespace Thayron\CjDropshipping\Exceptions;
 
-class AuthenticationException extends CjException
-{
-}
+class AuthenticationException extends CjException {}

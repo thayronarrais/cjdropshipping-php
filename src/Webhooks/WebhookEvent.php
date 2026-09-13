@@ -22,15 +22,14 @@ final readonly class WebhookEvent
         public string $messageType,
         public array $params,
         private array $raw = [],
-    ) {
-    }
+    ) {}
 
     /**
      * Verify the `sign` header and build the event.
      */
     public static function fromRequest(string $rawBody, ?string $signature, string $openId): self
     {
-        if (! (new SignatureVerifier())->verify($rawBody, $signature, $openId)) {
+        if (! (new SignatureVerifier)->verify($rawBody, $signature, $openId)) {
             throw new InvalidSignatureException('The CJdropshipping webhook signature is missing or invalid.');
         }
 

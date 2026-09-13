@@ -36,7 +36,7 @@ abstract class LaravelTestCase extends TestCase
      */
     protected function fakeCjHttp(): MockHttpClient
     {
-        $http = new MockHttpClient();
+        $http = new MockHttpClient;
 
         $this->app->instance(ClientInterface::class, $http);
         $this->app->forgetInstance(CjClient::class);

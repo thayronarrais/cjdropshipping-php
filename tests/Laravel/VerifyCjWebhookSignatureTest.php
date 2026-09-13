@@ -6,6 +6,7 @@ namespace Thayron\CjDropshipping\Tests\Laravel;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Testing\TestResponse;
 use Thayron\CjDropshipping\Laravel\Middleware\VerifyCjWebhookSignature;
 use Thayron\CjDropshipping\Webhooks\SignatureVerifier;
 use Thayron\CjDropshipping\Webhooks\WebhookEvent;
@@ -54,10 +55,10 @@ final class VerifyCjWebhookSignatureTest extends LaravelTestCase
     {
         $body = '{"messageId":"m-9","type":"INVOICE","messageType":"INSERT","params":{}}';
 
-        $this->postWebhook($body, (new SignatureVerifier())->sign($body, '123456789'))->assertStatus(422);
+        $this->postWebhook($body, (new SignatureVerifier)->sign($body, '123456789'))->assertStatus(422);
     }
 
-    private function postWebhook(string $body, ?string $signature): \Illuminate\Testing\TestResponse
+    private function postWebhook(string $body, ?string $signature): TestResponse
     {
         $server = ['CONTENT_TYPE' => 'application/json'];
 

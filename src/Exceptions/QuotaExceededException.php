@@ -4,6 +4,4 @@ declare(strict_types=1);
 
 namespace Thayron\CjDropshipping\Exceptions;
 
-class QuotaExceededException extends CjException
-{
-}
+class QuotaExceededException extends CjException {}
