@@ -15,6 +15,7 @@ final readonly class Variant
      * @param  string|null  $sellPrice  USD.
      * @param  list<Inventory>  $inventories  Only filled by variant/queryByVid with inventory enabled; empty when loaded through product/query.
      * @param  array<array-key, mixed>  $raw
+     * @param  string|null  $suggestedSellPrice  CJ suggested retail price, USD.
      */
     public function __construct(
         public string $id,
@@ -31,6 +32,7 @@ final readonly class Variant
         public ?string $sellPrice,
         public array $inventories = [],
         private array $raw = [],
+        public ?string $suggestedSellPrice = null,
     ) {}
 
     /**
@@ -53,6 +55,7 @@ final readonly class Variant
             Arr::string($data, 'variantSellPrice'),
             Inventory::collect(Arr::records($data, 'inventories')),
             $data,
+            Arr::string($data, 'variantSugSellPrice'),
         );
     }
 

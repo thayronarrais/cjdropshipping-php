@@ -15,6 +15,7 @@ final readonly class Product
      * @param  string|null  $weight  Grams.
      * @param  list<Variant>  $variants  Variants from product/query; CJ omits their inventories here — use ProductResource::inventoryByProduct() for stock.
      * @param  array<array-key, mixed>  $raw
+     * @param  string|null  $suggestedSellPrice  CJ suggested retail price, USD; may be a range like "0.97-4.08".
      */
     public function __construct(
         public string $id,
@@ -30,6 +31,7 @@ final readonly class Product
         public ?string $status,
         public array $variants = [],
         private array $raw = [],
+        public ?string $suggestedSellPrice = null,
     ) {}
 
     /**
@@ -58,6 +60,7 @@ final readonly class Product
             Arr::string($data, 'status'),
             Variant::collect(Arr::records($data, 'variants')),
             $data,
+            Arr::string($data, 'suggestSellPrice'),
         );
     }
 
