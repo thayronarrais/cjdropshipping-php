@@ -1,0 +1,20 @@
+{
+    "code": 200,
+    "result": true,
+    "message": "Success",
+    "data": [
+        {
+            "categoryFirstName": "Computer & Office",
+            "categoryFirstList": [
+                {
+                    "categorySecondName": "Office Electronics",
+                    "categorySecondList": [
+                        { "categoryId": "2252588B-72E3-4397-8C92-7D9967161084", "categoryName": "Office & School Supplies" },
+                        { "categoryId": "3352588B-72E3-4397-8C92-7D9967161085", "categoryName": "Printers" }
+                    ]
+                }
+            ]
+        }
+    ],
+    "requestId": "ae543fd1-cdd7-4a61-974a-1340fea678c6"
+}

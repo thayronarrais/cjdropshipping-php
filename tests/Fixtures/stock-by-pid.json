@@ -1,0 +1,19 @@
+{
+    "success": true,
+    "code": 200,
+    "message": "",
+    "data": {
+        "inventories": [
+            { "areaEn": "US Warehouse", "areaId": 2, "countryCode": "US", "totalInventoryNum": 264, "cjInventoryNum": 264, "factoryInventoryNum": 0, "countryNameEn": "US Warehouse", "stock": null }
+        ],
+        "variantInventories": [
+            {
+                "vid": "1796078021431009280",
+                "inventory": [
+                    { "countryCode": "CN", "totalInventory": 10044, "cjInventory": 0, "factoryInventory": 10044, "verifiedWarehouse": 2, "stock": [] }
+                ]
+            }
+        ]
+    },
+    "requestId": "cb927bfa8400421e923a55f81eaafce0"
+}

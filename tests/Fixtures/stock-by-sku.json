@@ -1,0 +1,11 @@
+{
+    "code": 200,
+    "result": true,
+    "message": "Success",
+    "data": [
+        { "areaEn": "China Warehouse", "areaId": 1, "countryCode": "CN", "totalInventoryNum": 777566, "cjInventoryNum": 0, "factoryInventoryNum": 777566, "countryNameEn": "China", "stock": null },
+        { "areaEn": "US Warehouse", "areaId": 2, "countryCode": "US", "totalInventoryNum": 36, "cjInventoryNum": 36, "factoryInventoryNum": 0, "countryNameEn": "United States of America (the)", "stock": null }
+    ],
+    "requestId": "dd4c7d122df24b80a094a4aba073724f",
+    "success": true
+}

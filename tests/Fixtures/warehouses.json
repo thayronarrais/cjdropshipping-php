@@ -1,0 +1,10 @@
+{
+    "code": 200,
+    "success": true,
+    "message": "Success",
+    "data": [
+        { "areaCn": "中国仓", "areaEn": "China Warehouse", "areaId": 1, "countryCode": "CN", "nameEn": "China", "valueEn": "CN", "disabled": false, "id": "1" },
+        { "areaCn": "美国仓", "areaEn": "US Warehouse", "areaId": 2, "countryCode": "US", "nameEn": "United States", "valueEn": "US", "disabled": true, "id": "2" }
+    ],
+    "requestId": "ae543fd1-cdd7-4a61-974a-1340fea678c6"
+}

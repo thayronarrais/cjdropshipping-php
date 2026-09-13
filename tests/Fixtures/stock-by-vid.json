@@ -1,0 +1,21 @@
+{
+    "code": 200,
+    "result": true,
+    "message": "Success",
+    "data": [
+        {
+            "vid": "7874B45D-E971-4DC8-8F59-40530B0F6B77",
+            "areaId": "1",
+            "areaEn": "China Warehouse",
+            "countryCode": "CN",
+            "storageNum": 10877,
+            "totalInventoryNum": 10877,
+            "cjInventoryNum": 700,
+            "factoryInventoryNum": 10177,
+            "stock": [
+                { "stockId": "{6709CCD7-0DC7-43B1-B310-17AB499E9B0A}", "inventory": 0, "factoryInventory": 11092 }
+            ]
+        }
+    ],
+    "requestId": "bcde45ac-da31-4fc7-a05e-e3b23a1e6694"
+}
