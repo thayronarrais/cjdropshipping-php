@@ -1,0 +1,59 @@
+{
+    "name": "thayron/cjdropshipping-php",
+    "description": "Framework-agnostic PHP SDK for the CJdropshipping API 2.0, with an optional Laravel bridge.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["cjdropshipping", "dropshipping", "sdk", "api", "laravel"],
+    "require": {
+        "php": "^8.2",
+        "php-http/discovery": "^1.19",
+        "psr/clock": "^1.0",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.1",
+        "psr/simple-cache": "^2.0|^3.0"
+    },
+    "require-dev": {
+        "guzzlehttp/guzzle": "^7.8",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^9.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11.0"
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "PSR-18 HTTP client used automatically when installed.",
+        "illuminate/support": "Required for the Laravel service provider, facade and webhook middleware."
+    },
+    "autoload": {
+        "psr-4": {
+            "Thayron\\CjDropshipping\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Thayron\\CjDropshipping\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Thayron\\CjDropshipping\\Laravel\\CjDropshippingServiceProvider"
+            ],
+            "aliases": {
+                "CjDropshipping": "Thayron\\CjDropshipping\\Laravel\\Facades\\CjDropshipping"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
