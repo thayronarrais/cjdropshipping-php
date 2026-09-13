@@ -38,6 +38,14 @@ final readonly class ProductInventory
     }
 
     /**
+     * @return list<Inventory>
+     */
+    public function forVariant(string $variantId): array
+    {
+        return $this->variants[$variantId] ?? [];
+    }
+
+    /**
      * @return array<array-key, mixed>
      */
     public function raw(): array

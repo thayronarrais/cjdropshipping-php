@@ -34,4 +34,18 @@ final class ConfigTest extends TestCase
 
         new Config('my-api-key', maxRetries: -1);
     }
+
+    public function test_rejects_non_positive_timeout(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Config('my-api-key', timeout: 0.0);
+    }
+
+    public function test_rejects_non_https_base_uri(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Config('my-api-key', baseUri: 'http://developers.cjdropshipping.com/api2.0/v1/');
+    }
 }

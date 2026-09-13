@@ -97,6 +97,16 @@ final class ProductResourceTest extends TestCase
         $this->products->find('missing');
     }
 
+    public function test_find_throws_not_found_when_data_is_null(): void
+    {
+        $this->http->queueSuccess(null);
+
+        $this->expectException(NotFoundException::class);
+        $this->expectExceptionMessage('CJdropshipping product not found.');
+
+        $this->products->find('missing');
+    }
+
     public function test_lists_variants_of_a_product(): void
     {
         $variant = self::fixtureData('variant-by-vid');

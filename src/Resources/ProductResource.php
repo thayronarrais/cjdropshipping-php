@@ -16,6 +16,7 @@ use Thayron\CjDropshipping\Data\ProductInventory;
 use Thayron\CjDropshipping\Data\ProductSummary;
 use Thayron\CjDropshipping\Data\Variant;
 use Thayron\CjDropshipping\Data\Warehouse;
+use Thayron\CjDropshipping\Exceptions\NotFoundException;
 use Thayron\CjDropshipping\Http\Connector;
 use Thayron\CjDropshipping\Support\Arr;
 
@@ -158,7 +159,13 @@ final class ProductResource
      */
     private function findBy(array $query): Product
     {
-        return Product::fromArray(Arr::ensureArray($this->connector->get('product/query', $query), 'product'));
+        $data = $this->connector->get('product/query', $query);
+
+        if ($data === null) {
+            throw new NotFoundException('CJdropshipping product not found.');
+        }
+
+        return Product::fromArray(Arr::ensureArray($data, 'product'));
     }
 
     /**

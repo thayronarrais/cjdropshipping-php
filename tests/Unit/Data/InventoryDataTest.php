@@ -72,6 +72,14 @@ final class InventoryDataTest extends TestCase
         $this->assertSame(10044, $inventory->variants['1796078021431009280'][0]->total);
     }
 
+    public function test_reads_inventory_for_variant(): void
+    {
+        $inventory = ProductInventory::fromArray(self::fixtureData('stock-by-pid'));
+
+        $this->assertSame(10044, $inventory->forVariant('1796078021431009280')[0]->total);
+        $this->assertSame([], $inventory->forVariant('unknown-vid'));
+    }
+
     public function test_paginates(): void
     {
         $data = ['pageNumber' => 1, 'pageSize' => 20, 'totalRecords' => 45, 'totalPages' => 3, 'content' => []];

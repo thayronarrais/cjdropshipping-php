@@ -11,7 +11,7 @@ final readonly class Config
     public const DEFAULT_BASE_URI = 'https://developers.cjdropshipping.com/api2.0/v1/';
 
     public function __construct(
-        public string $apiKey,
+        #[\SensitiveParameter] public string $apiKey,
         public string $baseUri = self::DEFAULT_BASE_URI,
         public float $timeout = 30.0,
         public int $maxRetries = 2,
@@ -23,6 +23,14 @@ final readonly class Config
 
         if ($maxRetries < 0 || $retryBaseDelayMs < 0) {
             throw new InvalidArgumentException('Retry settings cannot be negative.');
+        }
+
+        if ($timeout <= 0) {
+            throw new InvalidArgumentException('The CJdropshipping request timeout must be greater than zero.');
+        }
+
+        if (! str_starts_with($baseUri, 'https://')) {
+            throw new InvalidArgumentException('The CJdropshipping base URI must use https://.');
         }
     }
 }

@@ -9,7 +9,7 @@ namespace Thayron\CjDropshipping\Webhooks;
  */
 final class SignatureVerifier
 {
-    public function sign(string $rawBody, string $openId): string
+    public function sign(string $rawBody, #[\SensitiveParameter] string $openId): string
     {
         return base64_encode(hash_hmac('sha256', $rawBody, $openId, true));
     }
@@ -17,7 +17,7 @@ final class SignatureVerifier
     /**
      * Always pass the raw request body; re-encoded JSON will not match.
      */
-    public function verify(string $rawBody, ?string $signature, string $openId): bool
+    public function verify(string $rawBody, ?string $signature, #[\SensitiveParameter] string $openId): bool
     {
         if ($signature === null || $signature === '') {
             return false;
