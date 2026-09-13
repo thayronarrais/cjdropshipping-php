@@ -76,7 +76,6 @@ src/
     InvalidSignatureException
   Laravel/
     CjDropshippingServiceProvider.php
-    LaravelCacheTokenStore.php
     Facades/CjDropshipping.php
     Middleware/VerifyCjWebhookSignature.php
 config/cjdropshipping.php
@@ -235,7 +234,7 @@ Todos os preços, pesos e dimensões são `?string` decimais, nunca `float`.
   - `max_retries` ← 2
   - `retry_base_delay_ms` ← 1000
   - `cache_store` ← `CJ_CACHE_STORE`, null usa o padrão
-- **`CjDropshippingServiceProvider`:** registra `CjClient` como singleton, com `LaravelCacheTokenStore` (implementa `TokenStore` sobre `Illuminate\Contracts\Cache\Repository`) e HTTP via discovery (Guzzle). Mescla a config e publica o arquivo.
+- **`CjDropshippingServiceProvider`:** registra `CjClient` como singleton, com `Psr16TokenStore` sobre o cache store configurado e HTTP via `ClientInterface` do container ou discovery (Guzzle). Mescla a config e publica o arquivo.
 - **Facade `CjDropshipping`:** aponta para `CjClient`.
 - **Middleware `VerifyCjWebhookSignature`:** lê o corpo bruto (`$request->getContent()`) e o header `sign`, valida com `$cj->openId()`, responde 401 se inválido e injeta o `WebhookEvent` no atributo `cjWebhookEvent` do request. O package não registra rotas; o app decide a rota.
 
@@ -259,7 +258,31 @@ PHPUnit, sem rede por padrão.
 - **`Laravel/ServiceProviderTest`** (Testbench): singleton, config, store no cache do Laravel, middleware aceitando e rejeitando.
 - **`Integration/LiveApiTest`:** marcado com o grupo `live` e pulado sem `CJ_API_KEY`; cobre `categories()` e `search()`.
 
-## 11. Critérios de aceite (Fase A)
+## 11. Revisões após verificar a documentação real
+
+Estas revisões prevalecem sobre as seções anteriores:
+
+1. **Endpoints de variante e estoque:**
+   - `variant(string $vid, bool $withInventory = true)` → GET `product/variant/queryByVid` (`vid`, `features=enable_inventory`)
+   - `inventoryByVariant()` → GET `product/stock/queryByVid` (`vid`)
+   - `inventoryBySku()` → GET `product/stock/queryBySku` (`sku`)
+   - `inventoryByProduct()` → GET `product/stock/getInventoryByPid` (`pid`), retornando `ProductInventory{warehouses: list<Inventory>, variants: array<vid, list<Inventory>>}`
+2. **`Inventory`** normaliza os dois formatos da CJ: `totalInventoryNum/cjInventoryNum/factoryInventoryNum/areaId/areaEn` e `totalInventory/cjInventory/factoryInventory/verifiedWarehouse`. Campos finais: `countryCode`, `total`, `cjInventory`, `factoryInventory`, `verifiedWarehouse`, `warehouseId`, `warehouseName`.
+3. **Mapeamento de códigos:**
+   - `NotFoundException`: 1600101, 1602000, 1602001, 1602002, 1602003, 1603100
+   - `AuthenticationException`: inclui também 1600030 e 1601000
+4. **Tipos:** `openId` chega como número e é sempre convertido para `string`.
+5. **Laravel:** `Illuminate\Contracts\Cache\Repository` já implementa PSR-16, então o bridge usa `Psr16TokenStore` e `LaravelCacheTokenStore` não existe. O provider usa `Psr\Http\Client\ClientInterface` do container quando estiver bound.
+6. **Classes novas:**
+   - `Http/Connector` (requisição autenticada + retry único em token inválido), que evita a dependência circular Transport ↔ TokenManager
+   - `Support/Arr` (leitura tipada de payloads)
+   - `Support/SystemClock`
+   - `Exceptions/UnexpectedResponseException`
+   - O `Transport::send()` recebe `?string $accessToken` em vez de `bool $authenticated`.
+7. **Arrays em query GET** (ex.: `features`) são enviados separados por vírgula. Isso é validado pelo teste live.
+8. **Enums:** ficam em `src/Enums/`, exceto `WebhookType`, que fica em `src/Webhooks/`.
+
+## 12. Critérios de aceite (Fase A)
 
 - `composer test` passa sem rede; `composer analyse` passa em PHPStan nível 8.
 - No lunar, com o package instalado via path repo, `CjDropshipping::products()->search(ProductSearch::make()->keyword('...'))` retorna produtos reais com uma `CJ_API_KEY` válida.
