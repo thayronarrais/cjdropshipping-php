@@ -67,7 +67,8 @@ final class InventoryDataTest extends TestCase
 
         $this->assertCount(1, $inventory->warehouses);
         $this->assertSame(264, $inventory->warehouses[0]->total);
-        $this->assertSame(['1796078021431009280'], array_keys($inventory->variants));
+        $this->assertCount(1, $inventory->variants);
+        $this->assertArrayHasKey('1796078021431009280', $inventory->variants);
         $this->assertSame(10044, $inventory->variants['1796078021431009280'][0]->total);
     }
 

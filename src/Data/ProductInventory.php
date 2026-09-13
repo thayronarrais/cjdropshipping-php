@@ -10,7 +10,7 @@ final readonly class ProductInventory
 {
     /**
      * @param  list<Inventory>  $warehouses  Product stock per warehouse.
-     * @param  array<string, list<Inventory>>  $variants  Stock per variant id.
+     * @param  array<array-key, list<Inventory>>  $variants  Stock per variant id (numeric vids become int keys).
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
