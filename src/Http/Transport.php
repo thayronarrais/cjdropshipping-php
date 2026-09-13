@@ -103,8 +103,15 @@ final class Transport
         }
 
         $code = $envelope['code'] ?? null;
+        $codeIsNumeric = is_numeric($code);
 
-        if ($status === 200 && ($code === null || (is_numeric($code) && (int) $code === 200))) {
+        $isSuccess = $status === 200 && (
+            $code === null
+            || ($codeIsNumeric && (int) $code === 200)
+            || ($codeIsNumeric && (int) $code === 0 && (($envelope['success'] ?? null) === true || ($envelope['result'] ?? null) === true))
+        );
+
+        if ($isSuccess) {
             return $envelope['data'] ?? null;
         }
 

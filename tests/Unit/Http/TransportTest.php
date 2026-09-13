@@ -6,6 +6,7 @@ namespace Thayron\CjDropshipping\Tests\Unit\Http;
 
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
+use Thayron\CjDropshipping\Exceptions\ApiException;
 use Thayron\CjDropshipping\Exceptions\InvalidTokenException;
 use Thayron\CjDropshipping\Exceptions\QuotaExceededException;
 use Thayron\CjDropshipping\Exceptions\RateLimitException;
@@ -28,6 +29,29 @@ final class TransportTest extends TestCase
         $this->http->queueJson(['success' => true, 'data' => [1, 2]]);
 
         $this->assertSame([1, 2], $this->transport()->send('GET', 'product/getCategory', accessToken: 'token-1'));
+    }
+
+    public function test_accepts_code_zero_when_success_flag_is_true(): void
+    {
+        $this->http->queueJson(['success' => true, 'code' => 0, 'data' => [['areaId' => 1]]]);
+
+        $this->assertSame([['areaId' => 1]], $this->transport()->send('GET', 'product/globalWarehouseList', accessToken: 'token-1'));
+    }
+
+    public function test_accepts_code_zero_when_result_flag_is_true(): void
+    {
+        $this->http->queueJson(['result' => true, 'code' => 0, 'data' => 'ok']);
+
+        $this->assertSame('ok', $this->transport()->send('GET', 'product/getCategory', accessToken: 'token-1'));
+    }
+
+    public function test_code_zero_without_success_flag_is_an_error(): void
+    {
+        $this->http->queueJson(['success' => false, 'code' => 0, 'message' => 'Nope']);
+
+        $this->expectException(ApiException::class);
+
+        $this->transport($this->config(maxRetries: 0))->send('GET', 'product/getCategory', accessToken: 'token-1');
     }
 
     public function test_builds_get_request_with_query_and_token_header(): void

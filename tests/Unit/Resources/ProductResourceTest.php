@@ -176,6 +176,22 @@ final class ProductResourceTest extends TestCase
         $this->assertRequest('GET', 'product/globalWarehouseList');
     }
 
+    public function test_lists_warehouses_with_code_zero_success_envelope(): void
+    {
+        $this->http->queueJson([
+            'success' => true,
+            'code' => 0,
+            'message' => null,
+            'data' => [
+                ['areaCn' => '中国仓', 'areaEn' => 'China Warehouse', 'areaId' => 1, 'countryCode' => 'CN', 'nameEn' => 'China', 'valueEn' => 'CN', 'disabled' => false, 'id' => '1'],
+            ],
+            'requestId' => 'test-request-id',
+        ]);
+
+        $this->assertSame('China Warehouse', $this->products->warehouses()[0]->name);
+        $this->assertRequest('GET', 'product/globalWarehouseList');
+    }
+
     public function test_lists_my_products(): void
     {
         $this->http->queueFixture('my-products');
