@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Thayron\CjDropshipping\Tests;
 
+use DateTimeImmutable;
 use GuzzleHttp\Psr7\HttpFactory;
 use PHPUnit\Framework\TestCase as BaseTestCase;
 use Psr\Http\Message\RequestInterface;
+use Thayron\CjDropshipping\Auth\InMemoryTokenStore;
 use Thayron\CjDropshipping\Config;
 use Thayron\CjDropshipping\Http\Transport;
 use Thayron\CjDropshipping\Tests\Support\FakeSleeper;
+use Thayron\CjDropshipping\Tests\Support\FrozenClock;
 use Thayron\CjDropshipping\Tests\Support\MockHttpClient;
 
 abstract class TestCase extends BaseTestCase
@@ -20,12 +23,18 @@ abstract class TestCase extends BaseTestCase
 
     protected FakeSleeper $sleeper;
 
+    protected FrozenClock $clock;
+
+    protected InMemoryTokenStore $tokenStore;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->http = new MockHttpClient();
         $this->sleeper = new FakeSleeper();
+        $this->clock = new FrozenClock(new DateTimeImmutable('2026-09-13T12:00:00+00:00'));
+        $this->tokenStore = new InMemoryTokenStore();
     }
 
     protected function config(int $maxRetries = 2, int $retryBaseDelayMs = 1000): Config
