@@ -6,6 +6,7 @@ namespace Thayron\CjDropshipping\Tests\Unit\Auth;
 
 use Thayron\CjDropshipping\Auth\AccessToken;
 use Thayron\CjDropshipping\Auth\TokenManager;
+use Thayron\CjDropshipping\Exceptions\ServerException;
 use Thayron\CjDropshipping\Tests\TestCase;
 
 final class TokenManagerTest extends TestCase
@@ -69,6 +70,24 @@ final class TokenManagerTest extends TestCase
         $this->assertSame('/api2.0/v1/authentication/getAccessToken', $this->http->lastRequest()->getUri()->getPath());
     }
 
+    public function test_keeps_valid_token_when_refresh_fails_with_a_non_authentication_error(): void
+    {
+        $this->storeToken(accessExpiresIn: '+12 hours', refreshExpiresIn: '+170 days');
+        $this->http->queueError(1600000)->queueError(1600000)->queueError(1600000);
+
+        $this->assertSame('stored-access-token', $this->tokenManager()->accessToken());
+    }
+
+    public function test_rethrows_when_refresh_fails_and_the_current_token_is_already_expired(): void
+    {
+        $this->storeToken(accessExpiresIn: '-1 hour', refreshExpiresIn: '+170 days');
+        $this->http->queueError(1600000)->queueError(1600000)->queueError(1600000);
+
+        $this->expectException(ServerException::class);
+
+        $this->tokenManager()->accessToken();
+    }
+
     public function test_open_id_requests_new_token_when_stored_token_has_none(): void
     {
         $this->storeValidToken(openId: null);
@@ -82,6 +101,24 @@ final class TokenManagerTest extends TestCase
         $this->storeValidToken();
 
         $this->tokenManager()->invalidate();
+
+        $this->assertNull($this->tokenStore->get(TokenManager::storeKeyFor(self::API_KEY)));
+    }
+
+    public function test_invalidate_keeps_stored_token_when_a_different_token_was_rejected(): void
+    {
+        $this->storeValidToken();
+
+        $this->tokenManager()->invalidate('other-token');
+
+        $this->assertSame('stored-access-token', $this->tokenStore->get(TokenManager::storeKeyFor(self::API_KEY))?->accessToken);
+    }
+
+    public function test_invalidate_forgets_the_rejected_token(): void
+    {
+        $this->storeValidToken();
+
+        $this->tokenManager()->invalidate('stored-access-token');
 
         $this->assertNull($this->tokenStore->get(TokenManager::storeKeyFor(self::API_KEY)));
     }

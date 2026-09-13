@@ -7,6 +7,7 @@ namespace Thayron\CjDropshipping\Auth;
 use Psr\Clock\ClockInterface;
 use Thayron\CjDropshipping\Config;
 use Thayron\CjDropshipping\Exceptions\AuthenticationException;
+use Thayron\CjDropshipping\Exceptions\CjException;
 use Thayron\CjDropshipping\Http\Transport;
 use Thayron\CjDropshipping\Support\SystemClock;
 
@@ -45,9 +46,20 @@ final class TokenManager
         return $token->openId ?? throw new AuthenticationException('CJdropshipping did not return an openId for this API key.');
     }
 
-    public function invalidate(): void
+    /**
+     * Forget the stored token. When a rejected token is given, only forget it
+     * if it is still the one stored — avoids discarding a token another
+     * concurrent request already refreshed.
+     */
+    public function invalidate(?string $rejectedAccessToken = null): void
     {
-        $this->store->forget(self::storeKeyFor($this->config->apiKey));
+        $key = self::storeKeyFor($this->config->apiKey);
+
+        if ($rejectedAccessToken !== null && $this->store->get($key)?->accessToken !== $rejectedAccessToken) {
+            return;
+        }
+
+        $this->store->forget($key);
     }
 
     public function logout(): bool
@@ -86,6 +98,12 @@ final class TokenManager
             return $this->refresh($token);
         } catch (AuthenticationException) {
             return $this->requestNewToken();
+        } catch (CjException $exception) {
+            if ($token->accessTokenExpiresAt > $now) {
+                return $token;
+            }
+
+            throw $exception;
         }
     }
 
