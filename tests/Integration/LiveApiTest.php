@@ -53,6 +53,7 @@ final class LiveApiTest extends TestCase
 
         $this->assertSame($page->items[0]->id, $product->id);
         $this->assertNotEmpty($product->variants);
+        $this->assertNotEmpty($product->variants[0]->inventories, 'product/query did not return variant inventories; stock must come from inventoryByProduct().');
         $this->assertInstanceOf(ProductInventory::class, $this->client()->products()->inventoryByProduct($product->id));
     }
 
