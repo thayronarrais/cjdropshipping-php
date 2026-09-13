@@ -1,0 +1,24 @@
+{
+    "code": 200,
+    "result": true,
+    "message": "Success",
+    "data": {
+        "pageSize": 20,
+        "pageNumber": 1,
+        "totalRecords": 1,
+        "totalPages": 1,
+        "content": [
+            {
+                "productId": "1952652478987366401",
+                "sku": "CJJJJTJT00784",
+                "productName": "Wireless Bluetooth Headphone",
+                "productImage": "https://cdn.cjdropshipping.com/xxx.jpg",
+                "status": true,
+                "reason": null,
+                "createAt": "2026-04-01 10:30:00"
+            }
+        ]
+    },
+    "requestId": "97367e0f-cf3a-4c9b-acea-a36fb56f81b8",
+    "success": true
+}
