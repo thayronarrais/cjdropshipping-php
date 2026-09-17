@@ -6,6 +6,7 @@ namespace Thayron\CjDropshipping\Tests\Unit\Http;
 
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
+use PHPUnit\Framework\Attributes\TestWith;
 use Thayron\CjDropshipping\Exceptions\ApiException;
 use Thayron\CjDropshipping\Exceptions\InvalidTokenException;
 use Thayron\CjDropshipping\Exceptions\QuotaExceededException;
@@ -17,6 +18,77 @@ use Thayron\CjDropshipping\Tests\TestCase;
 
 final class TransportTest extends TestCase
 {
+    public function test_strict_success_accepts_an_explicit_null_payment_receipt(): void
+    {
+        $this->http->queueSuccess(null);
+
+        $this->assertNull($this->transport()->send('POST', 'shopping/pay/payBalance', body: ['orderId' => 'fixture-order'], requireSuccessEnvelope: true));
+        $this->assertCount(1, $this->http->requests);
+    }
+
+    #[TestWith(['{}'])]
+    #[TestWith(['{"code":200,"result":true}'])]
+    #[TestWith(['{"code":200,"result":false,"data":null}'])]
+    #[TestWith(['{"code":200.5,"result":true,"data":null}'])]
+    #[TestWith(['{"result":true,"data":null}'])]
+    public function test_strict_success_rejects_incomplete_or_contradictory_receipts_without_repeating_post(string $body): void
+    {
+        $this->http->queueRaw($body)->queueSuccess(null);
+
+        try {
+            $this->transport()->send('POST', 'shopping/pay/payBalance', body: ['orderId' => 'fixture-order'], requireSuccessEnvelope: true);
+            $this->fail('A payment receipt must explicitly confirm success.');
+        } catch (TransportException) {
+            $this->assertCount(1, $this->http->requests);
+            $this->assertSame([], $this->sleeper->sleeps);
+        }
+    }
+
+    public function test_preserves_numeric_lexemes_without_changing_strings_integer_flags_or_nested_values(): void
+    {
+        $this->http->queueRaw('{"code":200,"data":{"amount":9007199254740991.01,"zero":0.00,"negative":-0.01,"exponent":1e2,"overflow":9223372036854775808,"isSandbox":1,"text":"price 4.25 and \\"quote\\"","nested":[4.250, true, null]}}');
+
+        $this->assertSame(['amount' => '9007199254740991.01', 'zero' => '0.00', 'negative' => '-0.01', 'exponent' => '1e2',
+            'overflow' => '9223372036854775808', 'isSandbox' => 1, 'text' => 'price 4.25 and "quote"', 'nested' => ['4.250', true, null]],
+            $this->transport()->send('GET', 'shopping/order/getOrderDetail', preserveDecimals: true));
+        $this->assertCount(1, $this->http->requests);
+    }
+
+    public function test_decimal_preservation_is_opt_in(): void
+    {
+        $this->http->queueRaw('{"code":200,"data":{"amount":4.25}}');
+
+        $this->assertSame(['amount' => 4.25], $this->transport()->send('GET', 'shopping/order/getOrderDetail'));
+    }
+
+    public function test_decimal_preservation_does_not_repair_invalid_json(): void
+    {
+        $this->http->queueRaw('{"code":200,"data":{"amount":04.25}}');
+
+        $this->expectException(TransportException::class);
+        $this->transport($this->config(maxRetries: 0))->send('GET', 'shopping/order/getOrderDetail', preserveDecimals: true);
+    }
+
+    #[TestWith(['POST', 'shopping/order/createOrderV2', 1600000, ServerException::class])]
+    #[TestWith(['POST', 'shopping/order/createOrderV2', 1600200, RateLimitException::class])]
+    #[TestWith(['PATCH', 'shopping/order/confirmOrder', 1600000, ServerException::class])]
+    #[TestWith(['PATCH', 'shopping/order/confirmOrder', 1600200, RateLimitException::class])]
+    #[TestWith(['DELETE', 'shopping/order/deleteOrder', 1600000, ServerException::class])]
+    #[TestWith(['DELETE', 'shopping/order/deleteOrder', 1600200, RateLimitException::class])]
+    public function test_does_not_repeat_writes_after_server_or_rate_limit_errors(string $method, string $path, int $code, string $expected): void
+    {
+        $this->http->queueError($code)->queueSuccess('would duplicate a write');
+
+        try {
+            $this->transport()->send($method, $path, body: ['orderId' => 'fixture-order'], accessToken: 'fixture-token');
+            $this->fail('Expected the original failure without a repeated write.');
+        } catch (RateLimitException|ServerException $exception) {
+            $this->assertInstanceOf($expected, $exception);
+            $this->assertCount(1, $this->http->requests);
+            $this->assertSame([], $this->sleeper->sleeps);
+        }
+    }
+
     public function test_returns_envelope_data_on_success(): void
     {
         $this->http->queueSuccess(['id' => 'abc']);

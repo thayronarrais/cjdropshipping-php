@@ -32,6 +32,11 @@ final class TokenManager
         return $this->token()->accessToken;
     }
 
+    public function credentialFingerprint(): string
+    {
+        return hash('sha256', $this->config->apiKey);
+    }
+
     /**
      * The openId is the secret used to sign CJ webhooks.
      */

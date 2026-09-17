@@ -27,19 +27,20 @@ final class Transport
     /**
      * Send a request and return the `data` of the CJ envelope.
      *
-     * Rate limit, server and network failures are retried with exponential backoff.
+     * GET rate limit, server and network failures are retried with exponential backoff.
+     * Writes are not automatically repeated after these failures.
      *
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    public function send(string $method, string $path, array $query = [], ?array $body = null, #[\SensitiveParameter] ?string $accessToken = null): mixed
+    public function send(string $method, string $path, array $query = [], ?array $body = null, #[\SensitiveParameter] ?string $accessToken = null, bool $preserveDecimals = false, bool $requireSuccessEnvelope = false): mixed
     {
         $attempt = 0;
         $isGet = strtoupper($method) === 'GET';
 
         while (true) {
             try {
-                return $this->sendOnce($method, $path, $query, $body, $accessToken);
+                return $this->sendOnce($method, $path, $query, $body, $accessToken, $preserveDecimals, $requireSuccessEnvelope);
             } catch (TransportException $exception) {
                 if (! $isGet || $attempt >= $this->config->maxRetries) {
                     throw $exception;
@@ -48,7 +49,7 @@ final class Transport
                 $this->sleeper->sleep($this->backoffDelay($attempt));
                 $attempt++;
             } catch (RateLimitException|ServerException $exception) {
-                if ($attempt >= $this->config->maxRetries) {
+                if (! $isGet || $attempt >= $this->config->maxRetries) {
                     throw $exception;
                 }
 
@@ -62,7 +63,7 @@ final class Transport
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    private function sendOnce(string $method, string $path, array $query, ?array $body, #[\SensitiveParameter] ?string $accessToken): mixed
+    private function sendOnce(string $method, string $path, array $query, ?array $body, #[\SensitiveParameter] ?string $accessToken, bool $preserveDecimals, bool $requireSuccessEnvelope): mixed
     {
         $uri = rtrim($this->config->baseUri, '/').'/'.ltrim($path, '/');
         $queryString = $this->buildQuery($query);
@@ -96,7 +97,7 @@ final class Transport
         }
 
         $status = $response->getStatusCode();
-        $envelope = $this->decode((string) $response->getBody());
+        $envelope = $this->decode((string) $response->getBody(), $preserveDecimals);
 
         if ($status === 200 && $envelope === null) {
             throw new TransportException('The CJdropshipping API returned an invalid JSON response.');
@@ -110,6 +111,11 @@ final class Transport
             || ($codeIsNumeric && (int) $code === 200)
             || ($codeIsNumeric && (int) $code === 0 && (($envelope['success'] ?? null) === true || ($envelope['result'] ?? null) === true))
         );
+
+        if ($isSuccess && $requireSuccessEnvelope && (($code !== 200 && $code !== '200')
+            || ($envelope['result'] ?? null) !== true || ! array_key_exists('data', $envelope))) {
+            throw new TransportException('The CJdropshipping API returned an unverified success envelope.');
+        }
 
         if ($isSuccess) {
             return $envelope['data'] ?? null;
@@ -145,9 +151,16 @@ final class Transport
     /**
      * @return array<array-key, mixed>|null
      */
-    private function decode(string $body): ?array
+    private function decode(string $body, bool $preserveDecimals): ?array
     {
         $decoded = json_decode($body, true);
+
+        if ($preserveDecimals && is_array($decoded) && json_last_error() === JSON_ERROR_NONE) {
+            $body = preg_replace_callback('/"(?:[^"\\\\]|\\\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/s',
+                static fn (array $token): string => $token[0][0] !== '"' && strpbrk($token[0], '.eE') !== false
+                    ? '"'.$token[0].'"' : $token[0], $body);
+            $decoded = json_decode($body, true, flags: JSON_BIGINT_AS_STRING);
+        }
 
         return is_array($decoded) ? $decoded : null;
     }

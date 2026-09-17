@@ -14,6 +14,27 @@ use Thayron\CjDropshipping\Tests\TestCase;
 
 final class CjClientTest extends TestCase
 {
+    public function test_exact_decimal_request_preserves_option_after_token_renewal(): void
+    {
+        $this->http->queueFixture('token')->queueError(1600001)->queueFixture('token')
+            ->queueRaw('{"code":200,"data":{"orderAmount":4.25,"isSandbox":1}}');
+
+        $this->assertSame(['orderAmount' => '4.25', 'isSandbox' => 1],
+            $this->client()->request('GET', 'shopping/order/getOrderDetail', preserveDecimals: true));
+    }
+
+    public function test_credential_identity_is_stable_distinct_and_requires_no_token_or_http(): void
+    {
+        $first = $this->client()->credentialFingerprint();
+        $same = $this->client()->credentialFingerprint();
+        $other = CjClient::create(new Config('different-fixture-key'), httpClient: $this->http)->credentialFingerprint();
+
+        $this->assertSame($first, $same);
+        $this->assertNotSame($first, $other);
+        $this->assertNotSame(self::API_KEY, $first);
+        $this->assertEmpty($this->http->requests);
+    }
+
     public function test_exposes_memoized_resources(): void
     {
         $client = $this->client();

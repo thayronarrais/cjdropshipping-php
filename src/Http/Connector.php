@@ -20,16 +20,16 @@ final class Connector
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    public function request(string $method, string $path, array $query = [], ?array $body = null): mixed
+    public function request(string $method, string $path, array $query = [], ?array $body = null, bool $preserveDecimals = false, bool $requireSuccessEnvelope = false): mixed
     {
         $sentToken = $this->tokens->accessToken();
 
         try {
-            return $this->transport->send($method, $path, $query, $body, $sentToken);
+            return $this->transport->send($method, $path, $query, $body, $sentToken, $preserveDecimals, $requireSuccessEnvelope);
         } catch (InvalidTokenException) {
             $this->tokens->invalidate($sentToken);
 
-            return $this->transport->send($method, $path, $query, $body, $this->tokens->accessToken());
+            return $this->transport->send($method, $path, $query, $body, $this->tokens->accessToken(), $preserveDecimals, $requireSuccessEnvelope);
         }
     }
 

@@ -78,13 +78,20 @@ final class CjClient
 
     /**
      * Call any CJ endpoint not covered by a resource and get its `data`.
+     * Opt in to preserving decimal/exponent JSON numbers as their original text for exact validation.
      *
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    public function request(string $method, string $path, array $query = [], ?array $body = null): mixed
+    public function request(string $method, string $path, array $query = [], ?array $body = null, bool $preserveDecimals = false, bool $requireSuccessEnvelope = false): mixed
     {
-        return $this->connector->request($method, $path, $query, $body);
+        return $this->connector->request($method, $path, $query, $body, $preserveDecimals, $requireSuccessEnvelope);
+    }
+
+    /** Identify the configured credentials without exposing the key or making an HTTP request. */
+    public function credentialFingerprint(): string
+    {
+        return $this->tokens->credentialFingerprint();
     }
 
     /**

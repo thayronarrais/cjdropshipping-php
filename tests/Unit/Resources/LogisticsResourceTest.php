@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Thayron\CjDropshipping\Tests\Unit\Resources;
 
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\TestWith;
 use Thayron\CjDropshipping\Criteria\FreightQuery;
+use Thayron\CjDropshipping\Exceptions\UnexpectedResponseException;
 use Thayron\CjDropshipping\Resources\LogisticsResource;
 use Thayron\CjDropshipping\Tests\TestCase;
 
@@ -41,6 +44,58 @@ final class LogisticsResourceTest extends TestCase
         $this->assertSame('7-12', $options[0]->aging);
         $this->assertSame('USPS+', $options[1]->name);
         $this->assertSame('9.10', $options[1]->raw()['logisticPrice']);
+    }
+
+    public function test_tracking_queries_the_current_endpoint_and_returns_only_parcel_fields(): void
+    {
+        $this->http->queueSuccess([['trackingNumber' => 'PARCEL-1', 'trackingStatus' => 'Unknown future state',
+            'trackingFrom' => 'CN', 'trackingTo' => 'GB', 'privateNote' => 'Private address']]);
+        $result = $this->logistics->trackInfo('PARCEL-1');
+        $request = $this->http->lastRequest();
+        $this->assertSame('GET', $request->getMethod());
+        $this->assertSame('/api2.0/v1/logistic/trackInfo', $request->getUri()->getPath());
+        parse_str($request->getUri()->getQuery(), $query);
+        $this->assertSame(['trackNumber' => 'PARCEL-1'], $query);
+        $this->assertSame('Unknown future state', $result['trackingStatus']);
+        $this->assertArrayNotHasKey('privateNote', $result);
+        $this->assertNull($result['deliveryTime']);
+    }
+
+    public function test_empty_tracking_result_is_distinct_from_delivery(): void
+    {
+        $this->http->queueSuccess([]);
+        $this->assertNull($this->logistics->trackInfo('PARCEL-1'));
+    }
+
+    public function test_tracking_rejects_a_different_parcel_identity(): void
+    {
+        $this->http->queueSuccess([['trackingNumber' => 'PARCEL-OTHER']]);
+        $this->expectException(UnexpectedResponseException::class);
+        $this->logistics->trackInfo('PARCEL-1');
+    }
+
+    #[TestWith([['trackingNumber' => 'PARCEL-1']])]
+    #[TestWith([[['trackingNumber' => 'PARCEL-1'], ['trackingNumber' => 'PARCEL-1']]])]
+    #[TestWith([[['trackingNumber' => 'PARCEL-1', 'trackingStatus' => ['delivered']]]])]
+    #[TestWith([[['trackingNumber' => 'PARCEL-1', 'deliveryTime' => "bad\nvalue"]]])]
+    public function test_tracking_rejects_ambiguous_or_malformed_results(array $response): void
+    {
+        $this->http->queueSuccess($response);
+        $this->expectException(UnexpectedResponseException::class);
+        $this->logistics->trackInfo('PARCEL-1');
+    }
+
+    #[TestWith([''])]
+    #[TestWith([' PARCEL-1'])]
+    #[TestWith(["PARCEL\n1"])]
+    public function test_invalid_tracking_number_is_rejected_before_network_access(string $number): void
+    {
+        try {
+            $this->logistics->trackInfo($number);
+            $this->fail('Invalid tracking number was accepted.');
+        } catch (InvalidArgumentException) {
+            $this->assertSame([], $this->http->requests);
+        }
     }
 
     public function test_skips_options_without_a_name(): void
